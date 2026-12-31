@@ -3,167 +3,336 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>TOEFL AI Academy</title>
-        <style>
-            * { box-sizing: border-box; }
-                body {
-                      margin: 0;
-                            font-family: Arial, sans-serif;
-                                  background: #f1f5f9;
-                                        color: #172033;
-                                            }
-                                                header {
-                                                      background: #172554;
-                                                            color: white;
-                                                                  padding: 24px;
-                                                                      }
-                                                                          main {
-                                                                                max-width: 850px;
-                                                                                      margin: auto;
-                                                                                            padding: 20px;
-                                                                                                }
-                                                                                                    .card {
-                                                                                                          background: white;
-                                                                                                                border-radius: 16px;
-                                                                                                                      padding: 22px;
-                                                                                                                            margin-bottom: 16px;
-                                                                                                                                  box-shadow: 0 4px 15px #00000010;
-                                                                                                                                      }
-                                                                                                                                          h1 { margin: 0 0 8px; }
-                                                                                                                                              button {
-                                                                                                                                                    width: 100%;
-                                                                                                                                                          padding: 14px;
-                                                                                                                                                                margin: 6px 0;
-                                                                                                                                                                      border: 1px solid #cbd5e1;
-                                                                                                                                                                            border-radius: 10px;
-                                                                                                                                                                                  background: white;
-                                                                                                                                                                                        color: #172033;
-                                                                                                                                                                                              font-size: 16px;
-                                                                                                                                                                                                    cursor: pointer;
-                                                                                                                                                                                                        }
-                                                                                                                                                                                                            .primary {
-                                                                                                                                                                                                                  background: #2563eb;
-                                                                                                                                                                                                                        color: white;
-                                                                                                                                                                                                                              border: none;
-                                                                                                                                                                                                                                  }
-                                                                                                                                                                                                                                      button:disabled { opacity: 0.6; }
-                                                                                                                                                                                                                                          #feedback { line-height: 1.6; }
-                                                                                                                                                                                                                                            </style>
-                                                                                                                                                                                                                                            </head>
-                                                                                                                                                                                                                                            <body>
-                                                                                                                                                                                                                                              <header>
-                                                                                                                                                                                                                                                  <h1>TOEFL AI Academy</h1>
-                                                                                                                                                                                                                                                      <p>Practice. Improve. Achieve.</p>
-                                                                                                                                                                                                                                                        </header>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOEFL AI Academy</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #172033;
+    }
+    header {
+      background: linear-gradient(135deg, #172554, #2563eb);
+      color: white;
+      padding: 28px 20px;
+    }
+    header h1 { margin: 0 0 8px; }
+    main { max-width: 800px; margin: auto; padding: 16px; }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px #0000000d;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .stat {
+      background: #eff6ff;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      color: #1d4ed8;
+      margin-top: 6px;
+    }
+    .track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    #bar { height: 100%; background: #2563eb; width: 0; }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin: 6px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: white;
+      color: #172033;
+      font-size: 16px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .primary {
+      background: #2563eb;
+      color: white;
+      border: none;
+      text-align: center;
+    }
+    button:disabled { cursor: default; }
+    #feedback { line-height: 1.6; }
+    .muted { color: #64748b; font-size: 14px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TOEFL AI Academy</h1>
+    <p>Practice. Improve. Achieve.</p>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Learning Dashboard</h2>
+      <div class="stats">
+        <div class="stat">Score<strong id="score">0/0</strong></div>
+        <div class="stat">Time<strong id="timer">00:00</strong></div>
+      </div>
+      <div class="track"><div id="bar"></div></div>
+      <p class="muted" id="progress"></p>
+    </section>
+    <section class="card">
+      <h2>Grammar Practice</h2>
+      <p class="muted" id="number"></p>
+      <h3 id="question"></h3>
+      <div id="answers"></div>
+      <p id="feedback" aria-live="polite"></p>
+      <button class="primary" id="next" hidden>Next Question</button>
+      <button class="primary" id="retry" hidden>Ulangi latihan</button>
+    </section>
+    <section class="card">
+      <h2>Riwayat latihan</h2>
+      <div id="history"></div>
+    </section>
+  </main>
+  <script>
+    // Format: soal, pilihan, indeks jawaban, pembahasan
+    const questions = [
+      ["She _____ English every morning.",
+       ["study","studies","studying","studied"],1,
+       "She adalah subjek tunggal. Simple present memakai studies."],
+      ["The students are studying _____.",
+       ["careful","care","carefully","caring"],2,
+       "Carefully adalah adverb yang menerangkan cara belajar."],
+      ["The _____ meeting was successful.",
+       ["previous","previously","preference","prefer"],0,
+       "Previous adalah adjective yang menerangkan noun meeting."],
+      ["He _____ to school by bus every day.",
+       ["go","goes","going","gone"],1,
+       "He memakai goes dalam simple present."],
+      ["They _____ playing football now.",
+       ["is","am","are","be"],2,
+       "They memakai are dalam present continuous."],
+      ["I have _____ my homework.",
+       ["finish","finishing","finished","finishes"],2,
+       "Have diikuti past participle: finished."],
+      ["There _____ three books on the table.",
+       ["is","are","am","be"],1,
+       "Three books adalah plural, sehingga memakai are."],
+      ["The teacher speaks very _____.",
+       ["clear","clearly","clearness","clearing"],1,
+       "Clearly menerangkan verb speaks."],
+      ["My brother _____ a new laptop yesterday.",
+       ["buy","buys","bought","buying"],2,
+       "Yesterday menandakan simple past: bought."],
+      ["This is _____ interesting book.",
+       ["a","an","the an","any"],1,
+       "Interesting diawali bunyi vokal, jadi gunakan an."],
+      ["The students _____ ready for the test.",
+       ["is","am","are","be"],2,
+       "Students berbentuk jamak, sehingga memakai are."],
+      ["She is interested _____ economics.",
+       ["on","at","in","to"],2,
+       "Pola yang benar adalah interested in."],
+      ["We _____ lived here since 2020.",
+       ["has","have","are","was"],1,
+       "We memakai have dalam present perfect."],
+      ["The report was _____ by the manager.",
+       ["write","writing","wrote","written"],3,
+       "Passive voice: was + past participle."],
+      ["If it rains, we _____ at home.",
+       ["will stay","stayed","staying","stays"],0,
+       "First conditional: if + present, will + verb."],
+      ["The girl _____ won the competition is my friend.",
+       ["which","who","where","whose"],1,
+       "Who digunakan untuk orang sebagai subjek."],
+      ["This question is _____ than the last one.",
+       ["difficult","most difficult","more difficult","difficulty"],2,
+       "Than menunjukkan comparative: more difficult."],
+      ["He can _____ English fluently.",
+       ["speaks","speaking","spoke","speak"],3,
+       "Modal can diikuti base verb."],
+      ["The information _____ useful.",
+       ["are","is","were","be"],1,
+       "Information adalah uncountable noun, memakai is."],
+      ["She has _____ friends at school.",
+       ["much","many","little","a little"],1,
+       "Friends dapat dihitung, jadi gunakan many."],
+      ["Despite _____ tired, he continued working.",
+       ["be","is","being","was"],2,
+       "Despite dapat diikuti gerund: being."],
+      ["The student answered the question _____.",
+       ["correct","correctly","correction","correctness"],1,
+       "Correctly menerangkan verb answered."],
+      ["By the time we arrived, the train _____.",
+       ["leaves","has left","had left","leaving"],2,
+       "Had left menunjukkan kejadian yang lebih dahulu di masa lalu."],
+      ["Neither the teacher nor the students _____ late.",
+       ["was","is","were","be"],2,
+       "Dalam pola neither...nor, verb mengikuti subjek terdekat: students."],
+      ["She suggested _____ the meeting.",
+       ["postpone","postponing","postponed","to postponing"],1,
+       "Suggest dapat diikuti gerund: postponing."],
+      ["The more you practice, the _____ you become.",
+       ["good","best","better","well"],2,
+       "Pola the more..., the better... menyatakan perbandingan."],
+      ["Had I known, I _____ earlier.",
+       ["would have arrived","will arrive","arrive","had arriving"],0,
+       "Inversi third conditional memakai would have + participle."],
+      ["It is essential that he _____ on time.",
+       ["arrives","arrive","arrived","arriving"],1,
+       "Dalam mandative subjunctive, gunakan base verb: arrive."],
+      ["The book, _____ was published last year, is popular.",
+       ["who","where","which","what"],2,
+       "Which merujuk pada benda dalam non-defining relative clause."],
+      ["Not only _____ the exam, but she also won a prize.",
+       ["she passed","did she pass","she did pass","she passing"],1,
+       "Not only di awal kalimat memicu inversi: did + subject + verb."]
+    ];
 
-                                                                                                                                                                                                                                                          <main>
-                                                                                                                                                                                                                                                              <section class="card">
-                                                                                                                                                                                                                                                                    <h2>Learning Dashboard</h2>
-                                                                                                                                                                                                                                                                          <p>Modul: Structure & Written Expression</p>
-                                                                                                                                                                                                                                                                                <p id="score">Score: 0 / 0</p>
-                                                                                                                                                                                                                                                                                    </section>
+    let index = 0, score = 0, answered = 0;
+    let locked = false, seconds = 0, clock;
 
-                                                                                                                                                                                                                                                                                        <section class="card">
-                                                                                                                                                                                                                                                                                              <h2>Grammar Practice</h2>
-                                                                                                                                                                                                                                                                                                    <p id="number"></p>
-                                                                                                                                                                                                                                                                                                          <h3 id="question"></h3>
-                                                                                                                                                                                                                                                                                                                <div id="answers"></div>
-                                                                                                                                                                                                                                                                                                                      <p id="feedback"></p>
-                                                                                                                                                                                                                                                                                                                            <button class="primary" id="next" hidden>
-                                                                                                                                                                                                                                                                                                                                    Next Question
-                                                                                                                                                                                                                                                                                                                                          </button>
-                                                                                                                                                                                                                                                                                                                                              </section>
-                                                                                                                                                                                                                                                                                                                                                </main>
+    const el = id => document.getElementById(id);
 
-                                                                                                                                                                                                                                                                                                                                                  <script>
-                                                                                                                                                                                                                                                                                                                                                      const questions = [
-                                                                                                                                                                                                                                                                                                                                                            {
-                                                                                                                                                                                                                                                                                                                                                                    q: "She _____ English every morning.",
-                                                                                                                                                                                                                                                                                                                                                                            options: ["study", "studies", "studying", "studied"],
-                                                                                                                                                                                                                                                                                                                                                                                    correct: 1,
-                                                                                                                                                                                                                                                                                                                                                                                            explanation: "She adalah subjek tunggal. Dalam simple present, study berubah menjadi studies."
-                                                                                                                                                                                                                                                                                                                                                                                                  },
-                                                                                                                                                                                                                                                                                                                                                                                                        {
-                                                                                                                                                                                                                                                                                                                                                                                                                q: "The students are studying _____.",
-                                                                                                                                                                                                                                                                                                                                                                                                                        options: ["careful", "care", "carefully", "caring"],
-                                                                                                                                                                                                                                                                                                                                                                                                                                correct: 2,
-                                                                                                                                                                                                                                                                                                                                                                                                                                        explanation: "Carefully adalah adverb yang menjelaskan cara mereka belajar."
-                                                                                                                                                                                                                                                                                                                                                                                                                                              },
-                                                                                                                                                                                                                                                                                                                                                                                                                                                    {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                            q: "The _____ meeting was successful.",
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    options: ["previous", "previously", "preference", "prefer"],
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                            correct: 0,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    explanation: "Previous adalah adjective yang menerangkan noun meeting."
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ];
+    function updateStats() {
+      el("score").textContent = score + "/" + answered;
+      el("progress").textContent =
+        answered + " dari " + questions.length + " soal selesai";
+      el("bar").style.width =
+        (answered / questions.length * 100) + "%";
+    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  let index = 0;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      let score = 0;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          let answered = 0;
+    function tick() {
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const s = String(seconds % 60).padStart(2, "0");
+      el("timer").textContent = m + ":" + s;
+    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              function showQuestion() {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    const item = questions[index];
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          document.getElementById("number").textContent =
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  "Question " + (index + 1) + " of " + questions.length;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        document.getElementById("question").textContent = item.q;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              document.getElementById("feedback").textContent = "";
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    document.getElementById("next").hidden = true;
+    function showQuestion() {
+      locked = false;
+      const item = questions[index];
+      el("number").textContent =
+        "Question " + (index + 1) + " of " + questions.length;
+      el("question").textContent = item[0];
+      el("feedback").textContent = "";
+      el("answers").innerHTML = "";
+      el("next").hidden = true;
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          const answers = document.getElementById("answers");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                answers.innerHTML = "";
+      item[1].forEach((option, i) => {
+        const b = document.createElement("button");
+        b.textContent = "ABCD"[i] + ". " + option;
+        b.onclick = () => checkAnswer(i);
+        el("answers").appendChild(b);
+      });
+    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      item.options.forEach((option, i) => {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              const button = document.createElement("button");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      button.textContent = "ABCD"[i] + ". " + option;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              button.onclick = () => checkAnswer(i);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      answers.appendChild(button);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            });
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+    function checkAnswer(i) {
+      if (locked) return;
+      locked = true;
+      const item = questions[index];
+      const buttons = el("answers").querySelectorAll("button");
+      buttons.forEach(b => b.disabled = true);
+      answered++;
+      if (i === item[2]) {
+        score++;
+        buttons[i].style.background = "#bbf7d0";
+      } else {
+        buttons[i].style.background = "#fecaca";
+        buttons[item[2]].style.background = "#bbf7d0";
+      }
+      el("feedback").textContent =
+        (i === item[2] ? "Benar! " : "Kurang tepat. ") +
+        item[3];
+      updateStats();
+      el("next").hidden = false;
+      el("next").textContent =
+        index === questions.length - 1 ? "Lihat hasil" : "Next Question";
+    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    function checkAnswer(i) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          const item = questions[index];
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                const buttons = document.querySelectorAll("#answers button");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      buttons.forEach(b => b.disabled = true);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            answered++;
+    function readHistory() {
+      try {
+        return JSON.parse(localStorage.getItem("toeflHistory") || "[]");
+      } catch {
+        return [];
+      }
+    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  if (i === item.correct) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          score++;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  buttons[i].style.background = "#bbf7d0";
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        } else {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                buttons[i].style.background = "#fecaca";
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        buttons[item.correct].style.background = "#bbf7d0";
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              }
+    function showHistory() {
+      const history = readHistory();
+      el("history").innerHTML = "";
+      if (!history.length) {
+        el("history").textContent = "Belum ada hasil latihan.";
+        return;
+      }
+      history.forEach(h => {
+        const p = document.createElement("p");
+        p.textContent = h.date + " | Skor " + h.score +
+          "/" + questions.length + " | " + h.time;
+        el("history").appendChild(p);
+      });
+    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    document.getElementById("score").textContent =
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            "Score: " + score + " / " + answered;
+    function finish() {
+      clearInterval(clock);
+      el("number").textContent = "Latihan selesai";
+      el("question").textContent =
+        "Hasil: " + score + "/" + questions.length +
+        " (" + Math.round(score / questions.length * 100) + "%)";
+      el("answers").innerHTML = "";
+      el("feedback").textContent = "Waktu: " + el("timer").textContent;
+      el("next").hidden = true;
+      el("retry").hidden = false;
+      try {
+        const history = readHistory();
+        history.unshift({
+          date: new Date().toLocaleDateString("id-ID"),
+          score: score,
+          time: el("timer").textContent
+        });
+        localStorage.setItem("toeflHistory", JSON.stringify(history.slice(0, 20)));
+      } catch {
+        el("feedback").textContent += " Riwayat tidak dapat disimpan.";
+      }
+      showHistory();
+    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  document.getElementById("feedback").textContent =
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          (i === item.correct ? "Correct! " : "Incorrect. ") +
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  item.explanation;
+    function start() {
+      clearInterval(clock);
+      index = 0;
+      score = 0;
+      answered = 0;
+      seconds = 0;
+      el("timer").textContent = "00:00";
+      el("retry").hidden = true;
+      updateStats();
+      showQuestion();
+      clock = setInterval(tick, 1000);
+    }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        const next = document.getElementById("next");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              next.hidden = false;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    next.textContent = index === questions.length - 1
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ? "See Result" : "Next Question";
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+    el("next").onclick = () => {
+      if (!locked) return;
+      if (index < questions.length - 1) {
+        index++;
+        showQuestion();
+      } else {
+        finish();
+      }
+    };
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    document.getElementById("next").onclick = () => {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          if (index < questions.length - 1) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  index++;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          showQuestion();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                } else {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        document.getElementById("question").textContent =
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  "Final score: " + score + "/" + questions.length;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          document.getElementById("answers").innerHTML = "";
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  document.getElementById("feedback").textContent =
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            "Practice completed!";
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    document.getElementById("next").hidden = true;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              };
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  showQuestion();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </script>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </body>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </html>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+    el("retry").onclick = start;
+    showHistory();
+    start();
+  </script>
+</body>
+</html>
